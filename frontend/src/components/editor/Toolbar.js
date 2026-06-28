@@ -1,0 +1,57 @@
+import { useEditorStore } from "@/store/editorStore";
+import {
+  MousePointer2,
+  Hand,
+  Type,
+  Square,
+  SquareDashed,
+  Circle,
+  Image as ImageIcon,
+} from "lucide-react";
+
+const TOOLS = [
+  { key: "select",  icon: MousePointer2, label: "Move",      shortcut: "V" },
+  { key: "hand",    icon: Hand,          label: "Hand",      shortcut: "H" },
+  { key: "text",    icon: Type,          label: "Text",      shortcut: "T" },
+  { key: "frame",   icon: SquareDashed,  label: "Frame",     shortcut: "F" },
+  { key: "rect",    icon: Square,        label: "Rectangle", shortcut: "R" },
+  { key: "ellipse", icon: Circle,        label: "Ellipse",   shortcut: "O" },
+  { key: "image",   icon: ImageIcon,     label: "Image",     shortcut: "I" },
+];
+
+export default function Toolbar() {
+  const tool = useEditorStore((s) => s.tool);
+  const setTool = useEditorStore((s) => s.setTool);
+
+  return (
+    <div
+      className="absolute left-3 top-3 z-20 flex flex-col gap-1 bg-[#181818]/90 backdrop-blur border border-white/10 rounded-lg p-1 shadow-xl"
+      data-testid="canvas-toolbar"
+      onPointerDown={(e) => e.stopPropagation()}
+    >
+      {TOOLS.map((t) => {
+        const Icon = t.icon;
+        const active = tool === t.key;
+        return (
+          <button
+            key={t.key}
+            onClick={() => setTool(t.key)}
+            title={`${t.label} (${t.shortcut})`}
+            data-active={active ? "true" : "false"}
+            className={`group relative w-9 h-9 flex items-center justify-center rounded-md transition-colors ${
+              active
+                ? "bg-white text-black"
+                : "text-zinc-400 hover:text-white hover:bg-white/10"
+            }`}
+            data-testid={`tool-${t.key}`}
+          >
+            <Icon size={17} />
+            <span className="pointer-events-none absolute left-11 top-1/2 -translate-y-1/2 whitespace-nowrap rounded bg-[#181818] border border-white/10 px-2 py-1 text-[11px] text-zinc-300 opacity-0 group-hover:opacity-100 transition-opacity">
+              {t.label} <span className="text-zinc-500 ml-1 font-mono">{t.shortcut}</span>
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
